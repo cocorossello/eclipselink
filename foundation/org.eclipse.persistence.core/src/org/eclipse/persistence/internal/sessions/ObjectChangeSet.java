@@ -193,24 +193,27 @@ public class ObjectChangeSet implements Serializable, Comparable<ObjectChangeSet
         if (changeRecord == null) {
             return;
         }
-        String attributeName = changeRecord.getAttribute();
-        Map attributeToChanges = getAttributesToChanges();
-        List changes = getChanges();
-        ChangeRecord existingChangeRecord = (ChangeRecord)attributeToChanges.get(attributeName);
-        // change tracking may add a change to an existing attribute fix that here.
-        if (existingChangeRecord != null) {
-            changes.remove(existingChangeRecord);
-        }
-        changes.add(changeRecord);
-        attributeToChanges.put(attributeName, changeRecord);
-        dirtyUOWChangeSet();
+        // TRAVELC: Evita que las altas y sustituciones concurrentes desincronicen la lista y el mapa de cambios.
+        synchronized (this) {
+            String attributeName = changeRecord.getAttribute();
+            Map attributeToChanges = getAttributesToChanges();
+            List changes = getChanges();
+            ChangeRecord existingChangeRecord = (ChangeRecord)attributeToChanges.get(attributeName);
+            // change tracking may add a change to an existing attribute fix that here.
+            if (existingChangeRecord != null) {
+                changes.remove(existingChangeRecord);
+            }
+            changes.add(changeRecord);
+            attributeToChanges.put(attributeName, changeRecord);
+            dirtyUOWChangeSet();
 
-        // now let's do some house keeping.
-        DatabaseMapping mapping = changeRecord.getMapping();
-        OptimisticLockingPolicy olp = getDescriptor().getOptimisticLockingPolicy();
-        if (olp != null){
-            if ((olp.shouldUpdateVersionOnOwnedMappingChange() && mapping.isOwned()) || (olp.shouldUpdateVersionOnMappingChange())){
-                this.shouldModifyVersionField = true;  // must update version field when owned mapping changes
+            // now let's do some house keeping.
+            DatabaseMapping mapping = changeRecord.getMapping();
+            OptimisticLockingPolicy olp = getDescriptor().getOptimisticLockingPolicy();
+            if (olp != null){
+                if ((olp.shouldUpdateVersionOnOwnedMappingChange() && mapping.isOwned()) || (olp.shouldUpdateVersionOnMappingChange())){
+                    this.shouldModifyVersionField = true;  // must update version field when owned mapping changes
+                }
             }
         }
     }
