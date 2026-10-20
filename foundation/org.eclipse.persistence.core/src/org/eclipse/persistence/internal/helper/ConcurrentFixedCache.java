@@ -26,7 +26,8 @@ import java.util.concurrent.*;
  */
 public class ConcurrentFixedCache implements Serializable {
     protected int maxSize;
-    protected Map cache;
+    // Final-field semantics keep the map visible when a lazily initialized cache is shared.
+    protected final Map cache;
 
     /**
      * Create a new concurrent cache, with a fixed size of 100.
