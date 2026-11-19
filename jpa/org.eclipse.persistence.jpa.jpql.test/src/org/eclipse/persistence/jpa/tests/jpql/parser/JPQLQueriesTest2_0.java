@@ -15,6 +15,7 @@
 //
 package org.eclipse.persistence.jpa.tests.jpql.parser;
 
+import org.eclipse.persistence.jpa.jpql.parser.JPQLGrammar;
 import org.junit.Test;
 import static org.eclipse.persistence.jpa.tests.jpql.JPQLQueries2_0.*;
 import static org.eclipse.persistence.jpa.tests.jpql.parser.JPQLParserTester.*;
@@ -294,6 +295,10 @@ public final class JPQLQueriesTest2_0 extends JPQLParserTest {
 
     @Test
     public void test_Query_012() {
+        test_Query_012(getGrammar());
+    }
+
+    void test_Query_012(JPQLGrammar jpqlGrammar) {
 
         // SELECT AVG(o.quantity) as q, a.zipcode
         // FROM Customer c JOIN c.orders o JOIN c.address a
@@ -312,7 +317,7 @@ public final class JPQLQueriesTest2_0 extends JPQLParserTest {
             orderBy(orderByItemDesc(variable("q")))
         );
 
-        testQuery(query_012(), selectStatement);
+        testQuery(query_012(), selectStatement, jpqlGrammar);
     }
 
     @Test

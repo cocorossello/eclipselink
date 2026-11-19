@@ -27,6 +27,10 @@ import junit.framework.TestCase;
  */
 public final class JPQLParserConcurrentTest extends TestCase {
 
+    public void test_aggregate_result_variable() {
+        new JPQLQueriesTest2_0().test_Query_012(AllJPQLParserConcurrentTests.jpqlGrammar);
+    }
+
     public void test_Query_001() {
         JPQLQueriesTest1_0 test = new JPQLQueriesTest1_0();
         test.test_Query_001(AllJPQLParserConcurrentTests.jpqlGrammar);
