@@ -14,6 +14,8 @@
 //     Oracle - initial API and implementation from Oracle TopLink
 package org.eclipse.persistence.jpa.collection;
 
+import java.util.Arrays;
+
 import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
 import javax.persistence.EntityTransaction;
@@ -24,6 +26,8 @@ import org.eclipse.persistence.jpa.test.framework.Emf;
 import org.eclipse.persistence.jpa.test.framework.EmfRunner;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import static org.junit.Assert.assertEquals;
 
 @RunWith(EmfRunner.class)
 public class TestCollectionOperations {
@@ -55,6 +59,36 @@ public class TestCollectionOperations {
             em.close();
         }
 
+    }
+
+    @Test
+    public void tracks_set_edits_after_merge() {
+        EntityManager em = emf.createEntityManager();
+        EntityTransaction transaction = em.getTransaction();
+        try {
+            transaction.begin();
+            NodeHolder holder = new NodeHolder();
+            holder.addNodes(222);
+            holder.addNodes(333);
+            em.persist(holder);
+            em.flush();
+            em.clear();
+
+            NodeHolder merged = em.merge(holder);
+            merged.addNodes(444);
+            merged.removeNodes(222);
+            em.flush();
+            em.clear();
+
+            assertEquals(Arrays.asList(333, 444), em.createQuery(
+                    "SELECT n FROM NodeHolder h JOIN h.nodes n WHERE h.id = :id ORDER BY n", Integer.class)
+                    .setParameter("id", holder.getId()).getResultList());
+        } finally {
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            em.close();
+        }
     }
 
     private int prepareHolder(EntityManagerFactory factory, int... nodeIds) {

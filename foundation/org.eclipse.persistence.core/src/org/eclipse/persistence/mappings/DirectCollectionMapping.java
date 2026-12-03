@@ -2093,6 +2093,9 @@ public class DirectCollectionMapping extends CollectionMapping implements Relati
         ObjectChangeListener listener = null;
         if ((this.descriptor.getObjectChangePolicy().isObjectChangeTrackingPolicy()) && (target instanceof ChangeTracker) && (((ChangeTracker)target)._persistence_getPropertyChangeListener() != null)) {
             listener = (ObjectChangeListener)((ChangeTracker)target)._persistence_getPropertyChangeListener();
+            if (newContainer instanceof CollectionChangeTracker) {
+                ((CollectionChangeTracker)newContainer).setTrackedAttributeName(getAttributeName());
+            }
             if(this.listOrderField == null) {
                 fireCollectionChangeEvents = true;
                 //Collections may not be indirect list or may have been replaced with user collection.
